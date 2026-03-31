@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>가계부 Dashboard | Toss Style</title>
+    <meta name="description" content="A clean, minimalist financial tracking dashboard inspired by Toss.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header>
+            <div class="logo">
+                <h1>우리들의 가계부</h1>
+                <span class="subtitle">월별 스마트 소비 분석</span>
+            </div>
+            <div class="header-controls" style="display:flex; gap:0.8rem; align-items:center;">
+                <button id="reportBtn" class="toss-btn-primary">📝 이달의 요약</button>
+                <div class="month-selector">
+                    <select id="monthSelect">
+                        <option value="25.12">2025년 12월</option>
+                        <option value="26.01">2026년 01월</option>
+                        <option value="26.02" selected>2026년 02월</option>
+                    </select>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Dashboard -->
+        <main class="dashboard">
+            <!-- Loading Overlay -->
+            <div id="loadingOverlay" class="loading-overlay active">
+                <div class="spinner"></div>
+                <p id="loadingMsg">데이터를 동기화하고 있어요...</p>
+            </div>
+
+            <!-- Insight Banner -->
+            <div class="insight-banner" id="insightBanner" style="display: none;"></div>
+
+            <!-- KPI Cards -->
+            <section class="kpi-grid">
+                <div class="kpi-card toss-card" style="animation-delay: 0.1s;">
+                    <div class="kpi-info">
+                        <h3><span class="icon">💰</span> 수입</h3>
+                        <p id="totalIncome" class="amount text-success">0원</p>
+                    </div>
+                </div>
+
+                <div class="kpi-card toss-card" style="animation-delay: 0.2s;">
+                    <div class="kpi-info" style="display:flex; flex-direction:column; justify-content:space-between; height:100%;">
+                        <div>
+                            <h3><span class="icon">💸</span> 지출</h3>
+                            <p id="totalExpense" class="amount text-danger">0원</p>
+                        </div>
+                        <p id="predictedExpense" class="sub-text" style="color:var(--accent-warning); font-weight:600; font-size:0.9rem; margin-top:0.8rem; background:rgba(255,184,0,0.1); padding:0.4rem 0.6rem; border-radius:8px; display:inline-block; width:fit-content;"></p>
+                    </div>
+                </div>
+
+                <div class="kpi-card toss-card" style="animation-delay: 0.3s;">
+                    <div class="kpi-info">
+                        <h3><span class="icon">🚨</span> 가장 큰 지출</h3>
+                        <p id="maxExpenseAmount" class="amount text-danger actual-red">0원</p>
+                        <span id="maxExpenseDesc" class="sub-text">-</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Chart Section: Top 5 List & Fixed Expense -->
+            <section class="charts-grid">
+                <!-- Category Breakdown List -->
+                <div class="chart-card toss-card">
+                    <div class="card-header">
+                        <h2>이번 달 어디에 썼을까요?</h2>
+                    </div>
+                    <div id="categoryBreakdown" class="category-breakdown-list" style="display:flex; flex-direction:column; gap:0.5rem; margin-top:0.5rem;">
+                        <!-- JS 렌더링 -->
+                    </div>
+                </div>
+
+                <!-- Fixed Expenses -->
+                <div class="chart-card toss-card fixed-expense-card">
+                    <div class="card-header" style="margin-bottom: 0;">
+                        <h2>숨만 쉬어도 나가는 돈 💨</h2>
+                        <span class="sub-text">정기/고정 지출 타임라인</span>
+                    </div>
+                    
+                    <!-- New Timeline UI -->
+                    <div class="timeline-container" id="timelineContainer" style="margin: 1.5rem 0; position:relative; padding-bottom: 2rem;">
+                        <!-- JS 렌더링 -->
+                    </div>
+
+                    <div id="fixedExpenseList" class="recurring-list" style="margin-top:0.5rem; max-height:160px;">
+                        <!-- JS 렌더링 -->
+                    </div>
+                    <div class="fixed-expense-total" id="fixedExpenseTotal">
+                        총 0원
+                    </div>
+                </div>
+            </section>
+
+            <!-- New Lifestyle Features -->
+            <section class="charts-grid">
+                <!-- Word Cloud -->
+                <div class="chart-card toss-card">
+                    <div class="card-header">
+                        <h2>우리가 사랑한 브랜드 (워드 클라우드) ☁️</h2>
+                    </div>
+                    <div id="wordCloud" class="word-cloud-container">
+                        <!-- JS 렌더링 -->
+                    </div>
+                </div>
+
+                <!-- Weekday vs Weekend -->
+                <div class="chart-card toss-card">
+                    <div class="card-header">
+                        <h2>평일 vs 주말 소비력 ⚖️</h2>
+                    </div>
+                    <div id="weekendAnalysis" style="display:flex; flex-direction:column; justify-content:center; flex-grow:1;">
+                        <!-- JS 렌더링 -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Calendar Section -->
+            <section class="calendar-section">
+                <div class="toss-card">
+                    <div class="card-header" style="margin-bottom: 1.5rem;">
+                        <h2>소비 달력 🗓️</h2>
+                    </div>
+                    <div class="calendar-days-header">
+                        <span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span>
+                    </div>
+                    <div id="calendarGrid" class="calendar-grid"></div>
+                </div>
+            </section>
+
+            <!-- Extended Dashboard Elements -->
+            <section class="bottom-grid">
+                <div class="chart-card toss-card">
+                    <div class="card-header" style="display:flex; justify-content:space-between;">
+                        <h2>수입 및 지출 추이</h2>
+                        <span class="badge" id="trendStatus">업데이트 중...</span>
+                    </div>
+                    <div class="chart-container" style="height: 250px;">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card toss-card">
+                    <div class="card-header">
+                        <h2>우리의 씀씀이 비율</h2>
+                    </div>
+                    <div id="userBreakdown" class="user-breakdown">
+                        <!-- JS 렌더링 -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Transactions Table -->
+            <section class="transactions">
+                <div class="section-header">
+                    <h2>상세 소비 내역</h2>
+                    <span class="badge" id="txCount">0건</span>
+                </div>
+                <div class="toss-card table-container">
+                    <table id="transactionTable">
+                        <thead>
+                            <tr>
+                                <th>날짜</th>
+                                <th>카테고리</th>
+                                <th>구분</th>
+                                <th>내용</th>
+                                <th class="right-align">금액</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactionBody"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+        
+        <footer class="glass-footer">
+            <p>데이터: Google Sheets ⚡ UI: Toss Style</p>
+        </footer>
+    </div>
+
+    <!-- Daily Detail Modal -->
+    <div id="dailyDetailModal" class="modal-overlay">
+        <div class="modal-content toss-card">
+            <div class="modal-header">
+                <h2 id="modalDateTitle">소비 내역 상세</h2>
+                <button class="close-btn" id="modalCloseBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-summary">
+                    <span>총 지출</span>
+                    <span id="modalTotalAmt">0원</span>
+                </div>
+                <div id="modalItemList" class="recurring-list" style="max-height: 400px; padding-right:1rem; margin-top:1rem;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Financial Report Auto-Summary Modal -->
+    <div id="reportModal" class="modal-overlay">
+        <div class="modal-content toss-card" style="background:var(--bg-base);">
+            <div class="modal-header">
+                <h2 style="font-size: 1.5rem;">월간 결산 리포트 🩺</h2>
+                <button class="close-btn" id="reportCloseBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="reportContent" style="background:#fff; padding:1.8rem; border-radius:20px; font-size:1.05rem; line-height:1.7; color:var(--text-primary); box-shadow:0 10px 30px rgba(0,0,0,0.05);">
+                    <!-- 내용 렌더링 -->
+                </div>
+                <button id="reportOkBtn" class="toss-btn-primary" style="width:100%; margin-top:1.5rem; padding:1rem; font-size:1.1rem; border-radius:16px;">확인했어요!</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
